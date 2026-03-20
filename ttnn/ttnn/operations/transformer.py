@@ -196,7 +196,7 @@ def create_bilinear_hash(
     w3 = dx - dxdy  # bottom-left
     w4 = dxdy  # bottom-right
 
-    weight_hash = torch.stack((w1, w2, w3, w4), dim=-1).reshape(1, -1)  # (1, step_x * step_y * 4)
+    weight_hash = torch.stack((w1, w2, w3, w4), dim=-1).reshape(bilinear_steps, bilinear_steps, 4)
 
     # Convert to TTNN tensor
     weight_hash_tt = ttnn.from_torch(
@@ -206,63 +206,8 @@ def create_bilinear_hash(
         layout=layout,
         memory_config=memory_config,
     )
-    weight_hash_tt = ttnn.reallocate(weight_hash_tt)
 
     return weight_hash_tt
-
-
-@ttnn.register_python_operation(name="ttnn.transformer.BilinearWeightHashConfig")
-def BilinearWeightHashConfig(
-    step_x=1_000, step_y=1_000, dtype=ttnn.bfloat16, layout=ttnn.ROW_MAJOR_LAYOUT, memory_config=ttnn.DRAM_MEMORY_CONFIG
-):
-    """
-    Create a configuration dictionary for constructing a bilinear weight hash table.
-
-    This is a convenience wrapper to standardize the parameters required
-    for building a bilinear interpolation lookup table (via
-    `ttnn.transformer.create_bilinear_hash`). It allows easy reuse across test
-    cases and function calls.
-
-    Args:
-        step_x (int, optional):
-            Number of discretization steps along the x-axis.
-            Defines the resolution of the hash grid. Default is 100.
-        step_y (int, optional):
-            Number of discretization steps along the y-axis.
-            Defines the resolution of the hash grid. Default is 100.
-        dtype (ttnn.dtype, optional):
-            Data type to use for the hash table (e.g., ttnn.bfloat16 or ttnn.float32).
-            Default is ttnn.bfloat16.
-        layout (ttnn.Layout, optional):
-            Memory layout of the tensor (ROW_MAJOR_LAYOUT or TILE_LAYOUT).
-            Default is ROW_MAJOR_LAYOUT.
-        memory_config (ttnn.MemoryConfig, optional):
-            Memory configuration specifying where the hash table is allocated
-            (e.g., DRAM_MEMORY_CONFIG or L1_MEMORY_CONFIG).
-            Default is DRAM.
-
-    Returns:
-        dict:
-            A dictionary containing the configuration fields:
-            {
-                "step_x": int,
-                "step_y": int,
-                "dtype": ttnn.dtype,
-                "layout": ttnn.Layout,
-                "memory_config": ttnn.MemoryConfig,
-            }
-
-    Example:
-        >>> config = ttnn.BilinearWeightHashConfig(step_x=256, step_y=256, memory_config=ttnn.L1_MEMORY_CONFIG)
-        >>> bilinear_hash = ttnn.transformer.create_bilinear_hash(device, **config)
-    """
-    return {
-        "step_x": step_x,
-        "step_y": step_y,
-        "dtype": dtype,
-        "layout": layout,
-        "memory_config": memory_config,
-    }
 
 
 __all__ = []
