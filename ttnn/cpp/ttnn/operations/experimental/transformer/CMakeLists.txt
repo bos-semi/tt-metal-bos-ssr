@@ -35,6 +35,7 @@ file(
     split_query_key_value_and_split_heads/device/kernels/*
     dit_layernorm_pre_all_gather/device/kernels/*
     dit_layernorm_post_all_gather/device/kernels/*
+    deformable_attention/device/kernels/*
 )
 target_sources(
     ttnn_op_experimental_transformer
@@ -130,6 +131,9 @@ target_sources(
         split_query_key_value_and_split_heads/device/split_query_key_value_and_split_heads_device_operation.cpp
         split_query_key_value_and_split_heads/device/split_query_key_value_and_split_heads_program_factory.cpp
         split_query_key_value_and_split_heads/device/split_query_key_value_and_split_heads_sharded_program_factory.cpp
+        deformable_attention/deformable_attention.cpp
+        deformable_attention/device/deformable_attention_device_operation.cpp
+        deformable_attention/device/deformable_attention_program_factory.cpp
 )
 
 target_include_directories(ttnn_op_experimental_transformer PRIVATE ${FixmeOpIncDirs})

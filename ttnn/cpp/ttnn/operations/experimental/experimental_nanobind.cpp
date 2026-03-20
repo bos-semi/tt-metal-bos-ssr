@@ -61,6 +61,7 @@
 #include "ttnn/operations/experimental/deepseek/mla/matmul_wo/matmul_wo_nanobind.hpp"
 #include "ttnn/operations/experimental/deepseek_prefill/dispatch/dispatch_nanobind.hpp"
 #include "ttnn/operations/experimental/deepseek_prefill/combine/combine_nanobind.hpp"
+#include "ttnn/operations/experimental/transformer/deformable_attention/deformable_attention_nanobind.hpp"
 
 namespace ttnn::operations::experimental {
 
@@ -82,6 +83,7 @@ void py_module(nb::module_& mod) {
     transformer::detail::bind_nlp_create_qkv_heads_boltz(mod);
     transformer::detail::bind_nlp_kv_cache_load_slice(mod);
     transformer::detail::bind_all_reduce_create_qkv_heads(mod);
+    transformer::detail::bind_deformable_attention(mod);
 
     transformer::bind_wan_fused_distributed_rmsnorm(mod);
     transformer::bind_dit_layernorm_pre_all_gather(mod);
